@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Tienda de Ropa</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    .contenedor {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    button {
+      background: black;
+      color: white;
+      border: none;
+      padding: 10px;
+      margin: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #333;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Tienda de Ropa</h1>
+
+<button id="btnAdmin" style="display:none;" onclick="irCrearProducto()">
+  Crear Producto
+</button>
+<button onclick="logout()">Cerrar sesion</button>
+
+<div class="contenedor" id="productos"></div>
+
+<script>
+window.onload = () => {
+
+const API = "http://54.80.81.231:3000/api/productos";
+const token = localStorage.getItem("token");
+
+// 🔒 Verificar login
+if (!token) {
+  window.location.href = "login.html";
+}
+
+window.irCrearProducto = function() {
+  window.location.href = "http://54.80.81.231:8000/test.html";
+};
+
+// 🎯 Obtener rol del token
+function obtenerRol() {
+  const payload = JSON.parse(atob(token.split(".")[1]));
+  return payload.rol;
+}
+
+// 👑 Mostrar botón admin
+if (obtenerRol() === "admin") {
+  document.getElementById("btnAdmin").style.display = "inline-block";
+}
+
+// 📦 Cargar productos
+async function cargarProductos() {
+  try {
+    const res = await fetch(API);
+    const data = await res.json();
+
+    const contenedor = document.getElementById("productos");
+    contenedor.innerHTML = "";
+
+    data.forEach(p => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <img src="${p.url}" />
+        <h3>${p.nombre}</h3>
+        <p>$${p.precio}</p>
+        <button onclick="comprar('${p.nombre}')">Comprar</button>
+      `;
+
+      contenedor.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Error cargando productos:", error);
+  }
+}
+
+// 🛒 Comprar
+window.comprar = function(nombre) {
+  alert("Compraste: " + nombre);
+};
+
+
+// 🔓 Logout
+window.logout = function() {
+  localStorage.removeItem("token");
+  window.location.href = "login.html";
+};
+
+
+// 🚀 Ejecutar
+cargarProductos();
+
+};
+</script>
+
+</body>
+</html>

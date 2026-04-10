@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Subir producto</h2>
+
+<form id="form">
+  <input type="text" name="nombre" placeholder="Nombre" required><br><br>
+  <input type="number" name="precio" placeholder="Precio" required><br><br>
+  <input type="file" name="imagen" required><br><br>
+  <button type="submit">Subir</button>
+</form>
+
+<p id="msg"></p>
+
+<script>
+const API = "http://54.80.81.231:3000/api/productos";
+const token = localStorage.getItem("token");
+
+// 🔒 bloquear si no está logueado
+if (!token) {
+  window.location.href = "login.html";
+}
+
+document.getElementById("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData(e.target);
+
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: {
+        "Authorization": token // 👈 CLAVE
+      },
+      body: formData
+    });
+
+    const data = await res.json();
+    document.getElementById("msg").innerText = JSON.stringify(data);
+
+  } catch (error) {
+    document.getElementById("msg").innerText = "Error al subir";
+  }
+});
+</script>
+
+</body>
+</html>
